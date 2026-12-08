@@ -71,7 +71,7 @@ $('file').onchange=e=>{handle(e.target.files);e.target.value=''};
 const d=$('drop');
 d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
 d.ondragleave=()=>d.classList.remove('over');
-d.ondrop=e=>{e.preventDefault();d.classList.remove('over');handle(e.dataTransfer.files)};
+d.ondrop=e=>{d.classList.remove('over')};
 $('again').onclick=()=>{$('work').hidden=true;$('start').hidden=false};
 function handle(list){
   const f=[...list].filter(x=>x.type.startsWith('image/'));
@@ -82,7 +82,7 @@ function handle(list){
 async function runOne(file){
   if(busy)return;busy=true;$('err').textContent='';
   $('start').hidden=true;$('work').hidden=false;
-  $('png').disabled=$('jpg').disabled=true;$('busy').hidden=false;
+  $('png').disabled=$('jpg').disabled=$('copy').disabled=true;$('busy').hidden=false;
   $('bmsg').textContent='Loading AI model…';$('bfill').style.width='0';
   $('orig').src=URL.createObjectURL(file);{const c=$('cutc');c.width=c.height=1;c.getContext('2d').clearRect(0,0,1,1)}setTool('cmp');
   try{
@@ -93,7 +93,7 @@ async function runOne(file){
     if(cutUrl)URL.revokeObjectURL(cutUrl);
     cutUrl=URL.createObjectURL(blob);
     await new Promise(r=>{cutImg=new Image();cutImg.onload=r;cutImg.src=cutUrl});
-    await $('orig').decode().catch(()=>{});setupCanvas();$('png').disabled=$('jpg').disabled=false;
+    await $('orig').decode().catch(()=>{});setupCanvas();$('png').disabled=$('jpg').disabled=$('copy').disabled=false;
     $('cmp').value=0;slide();setTimeout(()=>{$('cmp').value=50;slide()},50);
   }catch(e){
     console.error(e);
@@ -121,6 +121,7 @@ async function runBulk(files){
 
 const oc=document.createElement('canvas');let tool='cmp',last=null;
 function setupCanvas(){
+  hist.length=0;
   const c=$('cutc'),W=cutImg.naturalWidth,H=cutImg.naturalHeight;
   c.width=oc.width=W;c.height=oc.height=H;
   c.getContext('2d').drawImage(cutImg,0,0);
@@ -142,7 +143,10 @@ function dab(x,y,R){
   else{g.clip();g.drawImage(oc,0,0)}
   g.restore();
 }
-$('cutc').addEventListener('pointerdown',e=>{if(tool==='cmp'||!cutImg)return;e.target.setPointerCapture(e.pointerId);last=pt(e);dab(last.x,last.y,$('size').value/2*last.k)});
+const hist=[];
+function snap(){const c=$('cutc');hist.push(c.getContext('2d').getImageData(0,0,c.width,c.height));if(hist.length>10)hist.shift()}
+$('undo').onclick=()=>{const s=hist.pop();if(s)$('cutc').getContext('2d').putImageData(s,0,0)};
+$('cutc').addEventListener('pointerdown',e=>{if(tool==='cmp'||!cutImg)return;e.target.setPointerCapture(e.pointerId);snap();last=pt(e);dab(last.x,last.y,$('size').value/2*last.k)});
 $('cutc').addEventListener('pointermove',e=>{
   if(!last)return;const p=pt(e),R=$('size').value/2*p.k;
   const dx=p.x-last.x,dy=p.y-last.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(R/2)));
@@ -150,21 +154,22 @@ $('cutc').addEventListener('pointermove',e=>{
   last=p;
 });
 ['pointerup','pointercancel'].forEach(t=>$('cutc').addEventListener(t,()=>{last=null}));
-$('reset').onclick=()=>{if(cutImg){const g=$('cutc').getContext('2d');g.clearRect(0,0,$('cutc').width,$('cutc').height);g.drawImage(cutImg,0,0)}};
+$('reset').onclick=()=>{hist.length=0;if(cutImg){const g=$('cutc').getContext('2d');g.clearRect(0,0,$('cutc').width,$('cutc').height);g.drawImage(cutImg,0,0)}};
 
 function slide(){const v=+$('cmp').value;$('orig').style.clipPath=`inset(0 ${100-v}% 0 0)`;$('bar').style.left=v+'%'}
 $('cmp').oninput=slide;
-function css(){$('bgl').style.background=bgMode==='solid'?$('solid').value:bgMode==='gradient'?`linear-gradient(${$('ang').value}deg,${$('g1').value},${$('g2').value})`:'none'}
+const BGS=['transparent','solid','gradient','blur'];
+function css(){const b=$('bgl');b.style.filter=bgMode==='blur'?'blur(16px)':'none';b.style.transform=bgMode==='blur'?'scale(1.08)':'none';b.style.background=bgMode==='blur'?`url(${$('orig').src}) center/cover`:bgMode==='solid'?$('solid').value:bgMode==='gradient'?`linear-gradient(${$('ang').value}deg,${$('g1').value},${$('g2').value})`:'none'}
 function setBg(m){
-  bgMode=m;['transparent','solid','gradient'].forEach(k=>$('b-'+k).classList.toggle('on',k===m));
+  bgMode=m;BGS.forEach(k=>$('b-'+k).classList.toggle('on',k===m));
   $('p-solid').hidden=m!=='solid';$('p-gradient').hidden=m!=='gradient';css();
 }
-['transparent','solid','gradient'].forEach(k=>$('b-'+k).onclick=()=>setBg(k));
+BGS.forEach(k=>$('b-'+k).onclick=()=>setBg(k));
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{$('solid').value=b.dataset.c;css()});
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.g.split(',');$('g1').value=a;$('g2').value=c;css()});
 ['solid','g1','g2','ang'].forEach(k=>$(k).addEventListener('input',css));
 
-function save(type){
+function render(type){
   const W=$('cutc').width,H=$('cutc').height;
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   if(type==='jpeg'){x.fillStyle='#fff';x.fillRect(0,0,W,H)}
@@ -176,11 +181,27 @@ function save(type){
     g.addColorStop(0,$('g1').value);g.addColorStop(1,$('g2').value);
     x.fillStyle=g;x.fillRect(0,0,W,H);
   }
+  else if(bgMode==='blur'){x.filter='blur(16px)';x.drawImage(oc,-W*.04,-H*.04,W*1.08,H*1.08);x.filter='none'}
   x.drawImage($('cutc'),0,0);
-  c.toBlob(b=>{
+  return c;
+}
+function save(type){
+  render(type).toBlob(b=>{
     const a=document.createElement('a');a.href=URL.createObjectURL(b);
     a.download='background-removed.'+(type==='jpeg'?'jpg':'png');a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   },'image/'+type,.95);
 }
+$('copy').onclick=async()=>{
+  try{
+    const b=await new Promise(r=>render('png').toBlob(r,'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);
+    $('copy').textContent='Copied!';setTimeout(()=>$('copy').textContent='Copy',1500);
+  }catch(e){$('err').textContent='Copy is not supported in this browser. Use the download buttons instead.'}
+};
 $('png').onclick=()=>save('png');$('jpg').onclick=()=>save('jpeg');
+
+// drop or paste an image anywhere on the page
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{e.preventDefault();handle(e.dataTransfer.files)});
+window.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f)handle([f])});
