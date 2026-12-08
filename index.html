@@ -10,9 +10,10 @@
 <h1>Image Background Remover</h1>
 <p class="lead">Erase image backgrounds instantly with smart AI. Fast, free, and no design skills needed.</p>
 <div class="tabs"><button id="m-single" class="on">Single Image</button><button id="m-bulk">Bulk Upload</button></div>
+<div class="tabs" style="margin-left:10px" title="High quality is slower and downloads a larger model the first time"><button id="q-fast" class="on">Fast</button><button id="q-best">High quality</button></div>
 <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
 
-<div class="up" id="start"><div id="drop"><button class="btn main big" id="pick" type="button">Upload image</button><p>Or drop an image here</p></div>
+<div class="up" id="start"><div id="drop"><button class="btn main big" id="pick" type="button">Upload image</button><p>Or drop or paste (Ctrl+V) an image anywhere on the page</p></div>
 <p class="fine">Supported formats: PNG, JPG, JPEG, AVIF and WebP. Everything runs in your browser, so your images are never uploaded to a server.</p></div>
 
 <div class="work" id="work" hidden>
@@ -24,7 +25,7 @@
 </div></div>
 <div class="card">
 <h2 class="s">Background</h2>
-<div class="row"><button class="btn on" id="b-transparent">None</button><button class="btn" id="b-solid">Color</button><button class="btn" id="b-gradient">Gradient</button></div>
+<div class="row"><button class="btn on" id="b-transparent">None</button><button class="btn" id="b-solid">Color</button><button class="btn" id="b-gradient">Gradient</button><button class="btn" id="b-blur">Blur</button></div>
 <div id="p-solid" hidden style="margin-top:10px"><div class="row"><input type="color" id="solid" value="#ffffff">
 <button class="sw" style="background:#fff" data-c="#ffffff"></button><button class="sw" style="background:#000" data-c="#000000"></button><button class="sw" style="background:#e63946" data-c="#e63946"></button><button class="sw" style="background:#2a9d8f" data-c="#2a9d8f"></button><button class="sw" style="background:#457b9d" data-c="#457b9d"></button><button class="sw" style="background:#f4d35e" data-c="#f4d35e"></button></div></div>
 <div id="p-gradient" hidden style="margin-top:10px"><div class="row"><input type="color" id="g1" value="#ff7e5f"><input type="color" id="g2" value="#6a5acd">
@@ -34,9 +35,9 @@
 <div class="row"><button class="btn on" id="t-cmp">Compare</button><button class="btn" id="t-erase">Erase</button><button class="btn" id="t-restore">Restore</button></div>
 <div class="row" style="margin-top:8px"><span class="hint" style="margin:0">Brush</span><input type="range" id="size" min="8" max="120" value="40" style="flex:1"></div>
 <p class="hint" id="thint">Use Erase to brush away leftover background, and Restore to bring back anything removed by mistake.</p>
-<div class="row" style="margin-top:6px"><button class="btn" id="reset">Reset edits</button></div>
+<div class="row" style="margin-top:6px"><button class="btn" id="undo">Undo</button><button class="btn" id="reset">Reset edits</button></div>
 <h2 class="s">Download</h2>
-<div class="row"><button class="btn main" id="png" disabled>PNG</button><button class="btn main" id="jpg" disabled>JPG</button><button class="btn" id="again">New image</button></div>
+<div class="row"><button class="btn main" id="png" disabled>PNG</button><button class="btn main" id="jpg" disabled>JPG</button><button class="btn" id="copy" disabled>Copy</button><button class="btn" id="again">New image</button></div>
 <p class="hint">PNG keeps transparency. JPG fills empty areas with white.</p>
 <p class="hint" id="err" style="color:#d33"></p>
 </div></div>

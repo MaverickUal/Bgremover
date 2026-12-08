@@ -1,7 +1,14 @@
 let lib=null;
-async function getLib(){if(!lib)lib=await import("https://esm.sh/@imgly/background-removal@1.4.5");return lib.removeBackground||lib.default}
+async function getLib(){
+  if(!lib)lib=await Promise.race([
+    import("https://esm.sh/@imgly/background-removal@1.4.5"),
+    new Promise((_,r)=>setTimeout(()=>r(new Error('The AI engine took too long to load. Check your internet connection and reload the page.')),60000))
+  ]);
+  return lib.removeBackground||lib.default;
+}
 const $=id=>document.getElementById(id);
-const cfg={publicPath:'https://staticimgly.com/@imgly/background-removal-data/1.4.5/dist/',model:'medium',output:{format:'image/png'}};
+let quality='fast';
+const cfgFor=q=>({publicPath:'https://staticimgly.com/@imgly/background-removal-data/1.4.5/dist/',model:q==='best'?'medium':'small',output:{format:'image/png'}});
 function shrink(file,max=1280){
   return new Promise(res=>{
     const u=URL.createObjectURL(file),i=new Image();
@@ -48,14 +55,13 @@ async function cleanBlob(blob){
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 async function cutout(file,prog){
+  if(prog)prog('engine',0,0);
   const rb=await getLib(),input=await shrink(file);
-  let blob;
-  try{blob=await rb(input,{...cfg,device:navigator.gpu?'gpu':'cpu',progress:prog})}
-  catch(e){console.warn('Retrying on CPU',e);blob=await rb(input,{...cfg,device:'cpu',progress:prog})}
+  const blob=await rb(input,{...cfgFor(quality),device:'cpu',progress:prog});
   if(prog)prog('clean',0,0);
   return cleanBlob(blob);
 }
-getLib().then(l=>l.preload&&l.preload({...cfg,device:'cpu'})).catch(()=>{});
+getLib().then(l=>l.preload&&l.preload({...cfgFor('fast'),device:'cpu'})).catch(()=>{});
 let bgMode='transparent',cutUrl=null,cutImg=null,busy=false,mode='single';
 
 function setMode(m){
@@ -83,11 +89,12 @@ async function runOne(file){
   if(busy)return;busy=true;$('err').textContent='';
   $('start').hidden=true;$('work').hidden=false;
   $('png').disabled=$('jpg').disabled=$('copy').disabled=true;$('busy').hidden=false;
-  $('bmsg').textContent='Loading AI model…';$('bfill').style.width='0';
+  $('bmsg').textContent='Loading AI engine…';$('bfill').style.width='0';
   $('orig').src=URL.createObjectURL(file);{const c=$('cutc');c.width=c.height=1;c.getContext('2d').clearRect(0,0,1,1)}setTool('cmp');
   try{
     const blob=await cutout(file,(key,cur,tot)=>{
-      $('bmsg').textContent=key==='clean'?'Cleaning edges…':key.startsWith('fetch')?'Downloading AI model (first time only)…':'Removing background…';
+      const pct=tot?Math.round(cur/tot*100):0;
+      $('bmsg').textContent=key==='engine'?'Loading AI engine…':key==='clean'?'Cleaning edges…':key.startsWith('fetch')?`Downloading AI model… ${pct}% (first time only)`:'Removing background…';
       if(tot)$('bfill').style.width=Math.round(cur/tot*100)+'%';
     });
     if(cutUrl)URL.revokeObjectURL(cutUrl);
@@ -205,3 +212,6 @@ $('png').onclick=()=>save('png');$('jpg').onclick=()=>save('jpeg');
 window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>{e.preventDefault();handle(e.dataTransfer.files)});
 window.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f)handle([f])});
+
+$('q-fast').onclick=()=>{quality='fast';$('q-fast').classList.add('on');$('q-best').classList.remove('on')};
+$('q-best').onclick=()=>{quality='best';$('q-best').classList.add('on');$('q-fast').classList.remove('on')};

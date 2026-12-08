@@ -65,3 +65,5 @@ details{background:var(--card);border:1px solid var(--bd);border-radius:12px;pad
 summary{cursor:pointer;font-weight:600}details p{margin:10px 0 0;color:var(--mut)}
 footer{border-top:1px solid var(--bd);padding:26px 20px calc(26px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mut);font-size:14px}
 [hidden]{display:none!important}
+
+.stage{min-height:300px}
