@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CutOut – Free Image Background Remover</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="banner">Free to use. No sign-up, no credits, no watermark.</div>
+<nav><div class="in"><a class="logo" href="#top"><i></i>CutOut</a><div class="links"><a href="#top">Home</a><a href="#how">How it works</a><a href="#faqs">FAQs</a></div></div></nav>
+
+<section class="hero" id="top">
+<h1>Image Background Remover</h1>
+<p class="lead">Erase image backgrounds instantly with smart AI. Fast, free, and no design skills needed.</p>
+<div class="tabs"><button id="m-single" class="on">Single Image</button><button id="m-bulk">Bulk Upload</button></div>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
+
+<div class="up" id="start"><div id="drop"><button class="btn main big" id="pick" type="button">Upload image</button><p>Or drop an image here</p></div>
+<p class="fine">Supported formats: PNG, JPG, JPEG, AVIF and WebP. Everything runs in your browser, so your images are never uploaded to a server.</p></div>
+
+<div class="work" id="work" hidden>
+<div class="card"><div class="stage">
+<div id="bgl"></div><canvas id="cutc"></canvas><img id="orig" alt="Original">
+<div id="bar"></div><span class="tag" style="left:8px">Original</span><span class="tag" style="right:8px">Removed</span>
+<input type="range" id="cmp" min="0" max="100" value="50" aria-label="Compare before and after">
+<div id="busy"><div id="bmsg">Loading AI model…</div><div class="pb"><i id="bfill"></i></div></div>
+</div></div>
+<div class="card">
+<h2 class="s">Background</h2>
+<div class="row"><button class="btn on" id="b-transparent">None</button><button class="btn" id="b-solid">Color</button><button class="btn" id="b-gradient">Gradient</button></div>
+<div id="p-solid" hidden style="margin-top:10px"><div class="row"><input type="color" id="solid" value="#ffffff">
+<button class="sw" style="background:#fff" data-c="#ffffff"></button><button class="sw" style="background:#000" data-c="#000000"></button><button class="sw" style="background:#e63946" data-c="#e63946"></button><button class="sw" style="background:#2a9d8f" data-c="#2a9d8f"></button><button class="sw" style="background:#457b9d" data-c="#457b9d"></button><button class="sw" style="background:#f4d35e" data-c="#f4d35e"></button></div></div>
+<div id="p-gradient" hidden style="margin-top:10px"><div class="row"><input type="color" id="g1" value="#ff7e5f"><input type="color" id="g2" value="#6a5acd">
+<button class="sw" style="background:linear-gradient(135deg,#ff7e5f,#feb47b)" data-g="#ff7e5f,#feb47b"></button><button class="sw" style="background:linear-gradient(135deg,#667eea,#764ba2)" data-g="#667eea,#764ba2"></button><button class="sw" style="background:linear-gradient(135deg,#11998e,#38ef7d)" data-g="#11998e,#38ef7d"></button><button class="sw" style="background:linear-gradient(135deg,#232526,#414345)" data-g="#232526,#414345"></button></div>
+<div class="row" style="margin-top:8px"><span class="hint" style="margin:0">Angle</span><input type="range" id="ang" min="0" max="360" value="135" style="flex:1"></div></div>
+<h2 class="s">Refine edges</h2>
+<div class="row"><button class="btn on" id="t-cmp">Compare</button><button class="btn" id="t-erase">Erase</button><button class="btn" id="t-restore">Restore</button></div>
+<div class="row" style="margin-top:8px"><span class="hint" style="margin:0">Brush</span><input type="range" id="size" min="8" max="120" value="40" style="flex:1"></div>
+<p class="hint" id="thint">Use Erase to brush away leftover background, and Restore to bring back anything removed by mistake.</p>
+<div class="row" style="margin-top:6px"><button class="btn" id="reset">Reset edits</button></div>
+<h2 class="s">Download</h2>
+<div class="row"><button class="btn main" id="png" disabled>PNG</button><button class="btn main" id="jpg" disabled>JPG</button><button class="btn" id="again">New image</button></div>
+<p class="hint">PNG keeps transparency. JPG fills empty areas with white.</p>
+<p class="hint" id="err" style="color:#d33"></p>
+</div></div>
+<div id="bulk" hidden></div>
+</section>
+
+<section id="how" class="alt" style="max-width:none"><div style="max-width:1060px;margin:auto">
+<h2 class="title">Remove a background in seconds</h2><p class="tsub">Three simple steps.</p>
+<div class="steps">
+<div class="card"><div class="num">1</div><h3>Upload image</h3><p>Click or drag in a PNG, JPG, AVIF or WebP file.</p></div>
+<div class="card"><div class="num">2</div><h3>AI removal</h3><p>The AI clears the background automatically, with no manual work.</p></div>
+<div class="card"><div class="num">3</div><h3>Download</h3><p>Save your image as a transparent PNG or a JPG with a new background.</p></div>
+</div></div></section>
+
+<section><h2 class="title">Why use CutOut</h2><p class="tsub">Everything you need for clean, professional images.</p>
+<div class="feat">
+<div class="card"><div class="ic">⚡</div><h3>One click</h3><p>Upload and the background is gone. Ideal for shop listings, profile photos and posters.</p></div>
+<div class="card"><div class="ic">🎨</div><h3>Swap the background</h3><p>Keep it transparent or switch to a solid color or a gradient in one tap.</p></div>
+<div class="card"><div class="ic">🔒</div><h3>Private and free</h3><p>Images are processed on your device. No account, no credits, no watermark.</p></div>
+</div></section>
+
+<section id="faqs" class="alt" style="max-width:none"><div style="max-width:780px;margin:auto">
+<h2 class="title">FAQs</h2><p class="tsub">Answers to common questions.</p>
+<details><summary>Is it really free?</summary><p>Yes. There are no credits, subscriptions or watermarks.</p></details>
+<details><summary>Do I need to register?</summary><p>No. Just upload an image and download the result.</p></details>
+<details><summary>What happens to my images?</summary><p>They stay in your browser. Nothing is sent to a server, and closing the tab clears them.</p></details>
+<details><summary>Which formats are supported?</summary><p>PNG, JPG, JPEG, AVIF and WebP can be uploaded. You can download PNG or JPG.</p></details>
+<details><summary>Why is the first image slower?</summary><p>The AI model downloads the first time you use the tool. After that it is cached and faster.</p></details>
+<details><summary>Can I process many images?</summary><p>Yes. Switch to Bulk Upload, choose several images, and download each result.</p></details>
+</div></section>
+
+<footer>© 2026 CutOut · Built as a school project</footer>
+
+<script type="module" src="script.js"></script>
+</body></html>
